@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>空心菜</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: #faf7f2;
+      color: #2f2a26;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 48px 20px 28px;
+      text-align: center;
+      background: linear-gradient(135deg, #fff4e6, #f8dfd4);
+      border-bottom: 1px solid #ead8ca;
+    }
+
+    header h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      font-size: 16px;
+      color: #6f6258;
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 28px auto 56px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 26px;
+    }
+
+    .filter-btn {
+      border: 1px solid #d8bca8;
+      background: #fff;
+      color: #5a4336;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: #8b5e3c;
+      color: #fff;
+      border-color: #8b5e3c;
+    }
+
+    .section-title {
+      margin: 32px 0 16px;
+      font-size: 24px;
+      border-left: 6px solid #b9825a;
+      padding-left: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(83, 59, 39, 0.1);
+      border: 1px solid #f0e1d6;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px rgba(83, 59, 39, 0.16);
+    }
+
+    .card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+      background: #ead8ca;
+    }
+
+    .card-content {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f6eadf;
+      color: #7b563d;
+    }
+
+    .card h3 {
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+
+    .meta {
+      font-size: 14px;
+      color: #75675d;
+      margin-bottom: 10px;
+    }
+
+    .reason {
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #8a7466;
+      background: #fbf4ee;
+      padding: 10px;
+      border-radius: 12px;
+      margin-top: auto;
+      margin-bottom: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+    }
+
+    .map-link,
+    .vote-btn {
+      display: inline-block;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .map-link {
+      background: #8b5e3c;
+      color: #fff;
+    }
+
+    .map-link:hover {
+      background: #6f472b;
+    }
+
+    .vote-btn {
+      background: #f0dfd2;
+      color: #5a4336;
+    }
+
+    .vote-btn:hover,
+    .vote-btn.selected {
+      background: #d99b76;
+      color: #fff;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 20px;
+      color: #8a7466;
+      font-size: 13px;
+    }
+
+    @media (max-width: 560px) {
+      header h1 {
+        font-size: 30px;
+      }
+
+      .card img {
+        height: 170px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>空心菜快挑</h1>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="food">吃飯</button>
+      <button class="filter-btn" data-filter="shopping">逛街</button>
+      <button class="filter-btn" data-filter="cafe">咖啡甜點</button>
+      <button class="filter-btn" data-filter="photo">好拍照</button>
+    </div>
+
+    <section class="grid" id="storeGrid">
+      <article class="card" data-category="food cafe photo">
+        <img src="image/暮明.jpg" alt="暮昏 moving 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">咖啡甜點</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>暮昏 moving</h3>
+          <p class="meta">地區：台南中西區｜推薦：聽說超好吃</p>
+          <p class="reason">反正聽說很好吃</p>
+          <p class="note">地址：永福路二段 5 號。<br>營業時間：13:30–15:00、17:00–21:00。<br>公休：週二固定店休，臨時調整請看官方 IG。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/zp8jvQ85BGQLcBkc6?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food cafe">
+        <img src="image/初一十五.jpg" alt="初壹十五 Brunch Restaurant 店家圖片" style="object-position: center 70%;" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">早午餐</span>
+          </div>
+          <h3>初壹十五 Brunch Restaurant</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">他的早午餐感覺很讚，是那種大餐盤</p>
+          <p class="note">地址：民生路一段 205 巷 22 號。<br>營業時間：11:00–17:00 或 11:00–18:00，最後收客約 17:00。<br>公休：無固定公休日，臨時調整看 IG/FB。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/p9mYG4Cs7PnsBK546?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food cafe">
+        <img src="image/冰鄉.jpg" alt="冰鄉 店家圖片" style="object-position: center 20%;" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">冰品甜點</span>
+          </div>
+          <h3>冰鄉</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">他的蜜餞冰很有名，但完蛋，我剛去看他最近的菜單好像沒有了</p>
+          <p class="note">地址：民生路一段 160 號。<br>營業時間：12:00–20:00。<br>公休：不定休，臨時店休與售完公告請看官方 FB/IG。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/kSgcGvQ1EYB69qTS7?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food cafe photo">
+        <img src="image/RJ Lazy.jpg" alt="RJ Lazy Cheese 店家圖片" style="object-position: center 70%;" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">甜點</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>RJ Lazy Cheese</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">他們店的脆蠻有名？反正超常留言，聽說很好吃</p>
+          <p class="note">地址：府前路二段 17 號。<br>營業時間：11:00–15:00、16:30–20:30。<br>公休：不定休，建議出發前看官方 IG。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/QBtSQHimSj9ZwF177?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food">
+        <img src="image/童叟無欺.jpg" alt="童叟無欺食堂 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">正餐</span>
+          </div>
+          <h3>童叟無欺食堂</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">正餐類，皮蛋麵感覺好好吃</p>
+          <p class="note">地址：成功路 435 號 1 樓。<br>營業時間：11:00–15:00、17:00–21:00。<br>公休：目前查到多為每日營業，但新店資訊可能變動，建議出發前確認。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/Ys6PgznSy39thFGn6?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food cafe photo">
+        <img src="image/Dark mode.jpg" alt="Dark Mode Café 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">咖啡廳</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>Dark Mode Café</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">黑色系咖啡廳，有一隻黑貓（印象）</p>
+          <p class="note">地址：健康路一段 390 巷 32 號。<br>營業時間：13:00–22:00。<br>公休：依官方 FB/IG 公告。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/eefCesT6ZkYwvqGH9?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food">
+        <img src="image/後座熟食店.jpg" alt="後座熟食店 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">正餐</span>
+          </div>
+          <h3>後座熟食店</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">美式早午餐</p>
+          <p class="note">地址：南寧街 136 巷 8 號後座。<br>營業時間：11:00–17:00，最後點餐 16:00。<br>公休：無固定公休，請看 IG/FB 每日公告。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/x42HfZy6AHdb59WX7?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food cafe photo">
+        <img src="image/日月參上.jpg" alt="日月参上 HITSUKI SANJO 店家圖片" style="object-position: center 70%;" />
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">咖啡廳</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>日月参上 HITSUKI SANJO</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">算是咖啡廳，但也可吃正餐？</p>
+          <p class="note">地址：興華街 35 巷 6 號。<br>營業時間：常見公告為 14:00–23:30；部分資料顯示週日、一、二較早結束。<br>公休：看官方 IG。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/9vGQVBtHgzj7HBbC8?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food cafe photo">
+        <img src="image/森澪｜花與食.jpg" alt="森澪 花與食 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">花與食</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>森澪｜花與食</h3>
+          <p class="meta">地區：台南中西區｜價位：待補｜推薦：待補</p>
+          <p class="reason">有花的咖啡廳</p>
+          <p class="note">地址：萬昌街 27 號。<br>營業時間：約 12:30–19:00，部分公告為 11:00–18:00 或 12:00–19:00。<br>公休：週三休及不定休，請看 IG。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/kDeBvVgpFes26DRN9?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="food cafe photo">
+        <img src="image/窟仔 Kula.jpg" alt="窟仔 Kula 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">吃飯</span>
+            <span class="tag">咖啡廳</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>窟仔 Kula</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">他有點貴，但他的炙燒豬肉飯超好吃</p>
+          <p class="note">地址：忠義路二段 158 巷 13 號 1 樓。<br>營業時間：14:00–22:00。<br>公休：週四公休。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/dX5KDWDN6AM685oy9?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="shopping photo">
+        <img src="image/蝸牛市吉.jpg" alt="白日 夢霧所 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">逛街</span>
+            <span class="tag">選物店</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>白日，夢霧所－蝸牛市吉</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">有一家我追蹤的飾品有在這間寄賣，＠7days_handmade這間</p>
+          <p class="note">地址：中正路 138 巷 10 號。<br>營業時間：約 11:00–21:00。<br>各樓層可能不同，請以現場或官方公告為主。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/6pkMLMbKrqJpXxhh7?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="shopping photo">
+        <img src="image/Freesia.jpg" alt="Freesia串珠飾品 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">逛街</span>
+            <span class="tag">飾品</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>Freesia串珠飾品</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">反正也是之前我哀居追蹤的飾品店的實體店，但不知道為什麼地圖搜尋後是動漫類，哀居是@fsa.rr</p>
+          <p class="note">地址：國華街二段 50 號。<br>營業時間：15:00–21:00。<br>公休：週二、週日固定店休。<br>臨時公告看社群。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/jcZgewMDBtJnhsiEA?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="shopping photo">
+        <img src="image/又又美.jpg" alt="又又美 FotoShop 店家圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">逛街</span>
+            <span class="tag">底片相機</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>又又美 FotoShop</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">復古照相館、底片相機，你如果有想看相機可以來</p>
+          <p class="note">地址：大埔街 51 號。<br>營業時間：12:00–20:00。<br>部分資料寫 12:00–19:30，出發前建議再確認。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/nFdLF6wctyBrz9s96?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="shopping photo">
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80" alt="衛民街逛衣服圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">逛街</span>
+            <span class="tag">衣服</span>
+            <span class="tag">散步</span>
+          </div>
+          <h3>衛民街逛衣服</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">印象這條路超多服飾店（價錢不知道）</p>
+          <p class="note">備註：這是區域選項，不是單一店家；實際店家營業時間會各自不同。</p>
+          <div class="actions">
+            <a class="map-link" href="https://www.google.com/maps/search/%E8%A1%9B%E6%B0%91%E8%A1%97+%E5%8F%B0%E5%8D%97+%E8%A1%A3%E6%9C%8D" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="shopping photo">
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80" alt="萬昌街逛衣服圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">逛街</span>
+            <span class="tag">衣服</span>
+            <span class="tag">散步</span>
+          </div>
+          <h3>萬昌街逛衣服</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">這條路也很多衣服</p>
+          <p class="note">備註：這是區域選項，不是單一店家；實際店家營業時間會各自不同。</p>
+          <div class="actions">
+            <a class="map-link" href="https://www.google.com/maps/search/%E8%90%AC%E6%98%8C%E8%A1%97+%E5%8F%B0%E5%8D%97+%E8%A1%A3%E6%9C%8D" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="shopping photo">
+        <img src="image/手作帽.jpg" alt="JOJA DESIGN 糾結手作帽 台南店圖片" />
+        <div class="card-content">
+          <div class="tag-row">
+            <span class="tag">逛街</span>
+            <span class="tag">帽子</span>
+            <span class="tag">好拍照</span>
+          </div>
+          <h3>JOJA DESIGN・糾結手作帽｜台南店</h3>
+          <p class="meta">地區：台南中西區｜推薦：待補</p>
+          <p class="reason">手作帽店，試帽子</p>
+          <p class="note">地址：大德街 1 號。營業時間與公休：待確認，出發前建議看 Google Map 或官方社群。</p>
+          <div class="actions">
+            <a class="map-link" href="https://maps.app.goo.gl/PVF1rMkAHQoj6kuE7?g_st=ic" target="_blank">打開 Google Map</a>
+            <button class="vote-btn">想去</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const cards = document.querySelectorAll(".card");
+    const voteButtons = document.querySelectorAll(".vote-btn");
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        filterButtons.forEach((btn) => btn.classList.remove("active"));
+        button.classList.add("active");
+
+        const filter = button.dataset.filter;
+
+        cards.forEach((card) => {
+          const categories = card.dataset.category.split(" ");
+          const shouldShow = filter === "all" || categories.includes(filter);
+          card.classList.toggle("hidden", !shouldShow);
+        });
+      });
+    });
+
+    voteButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        button.classList.toggle("selected");
+        button.textContent = button.classList.contains("selected") ? "已選" : "想去";
+      });
+    });
+  </script>
+</body>
+</html>
